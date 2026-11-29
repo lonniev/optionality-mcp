@@ -11,8 +11,8 @@
 // fire-and-forget send isn't worth the byte cost; the protocol is
 // "open ws, send ['EVENT', signed_event], wait for OK or timeout, close."
 
-import { nip19 } from "nostr-tools";
-import { tr } from "../i18n";
+import { NotAnNpubError, npubToHex as sdkNpubToHex } from "@tollbooth-dpyc/web";
+import { tr } from "../i18n/index.ts";
 
 /// Subset of the NIP-07 interface Optionality uses. The full interface
 /// has more methods (nip44, getRelays, etc.) but we only need these.
@@ -52,13 +52,15 @@ export function hasNip07(): boolean {
 
 /// Convert a bech32 npub to its 64-char hex pubkey. Throws on malformed
 /// input — the caller surfaces the error to the user since this only
-/// runs on a recipient npub the FE didn't generate.
+/// runs on a recipient npub the FE didn't generate. Text that is not bech32
+/// keeps nostr-tools' own message; any other bech32 says `nostr.badNpub`.
 export function npubToHex(npub: string): string {
-  const decoded = nip19.decode(npub);
-  if (decoded.type !== "npub" || typeof decoded.data !== "string") {
-    throw new Error(tr("nostr.badNpub", { npub }));
+  try {
+    return sdkNpubToHex(npub);
+  } catch (e) {
+    if (e instanceof NotAnNpubError) throw new Error(tr("nostr.badNpub", { npub }));
+    throw e;
   }
-  return decoded.data;
 }
 
 /// Per-relay result from publishToRelays — useful for "sent to 3 of 5
