@@ -1,0 +1,1 @@
+- The DM composer reads the recipient npub with the shared `npubToHex` from `@tollbooth-dpyc/web` instead of its own decode. Every message a patron sees is the same; an npub whose payload is not a 32-byte key now says "Not a valid npub" instead of being sent on as a key no one holds.

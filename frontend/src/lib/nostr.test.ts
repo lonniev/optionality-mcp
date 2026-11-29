@@ -56,8 +56,9 @@ test("npubToHex reads an npub, lowercase or all-uppercase, and says what is wron
     nsec: badNpub("nsec"),
     note: badNpub("note"),
     nprofile: badNpub("nprofile"),
-    npub33Bytes: "33".repeat(33),
-    npub31Bytes: "31".repeat(31),
+    // Was the 66- and 62-hex payload, which no key has; the SDK reads only a 32-byte key.
+    npub33Bytes: badNpub("npub33Bytes"),
+    npub31Bytes: badNpub("npub31Bytes"),
     truncated: nostrTools("truncated"),
     empty: nostrTools("empty"),
     null: nostrTools("null"),
