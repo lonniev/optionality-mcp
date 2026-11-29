@@ -12,7 +12,7 @@
 // "open ws, send ['EVENT', signed_event], wait for OK or timeout, close."
 
 import { nip19 } from "nostr-tools";
-import { tr } from "../i18n";
+import { tr } from "../i18n/index.ts";
 
 /// Subset of the NIP-07 interface Optionality uses. The full interface
 /// has more methods (nip44, getRelays, etc.) but we only need these.
