@@ -441,7 +441,7 @@ const words: Translation = {
   "welcome.why2": "Le jargon t'est étranger et tu bafouilles quand on te demande de décrire ta stratégie et tes idées de trade du moment.\nTu veux voir la situation mondiale dans son ensemble et formuler des propositions de trade solides sous pression.\nMais tes idées sont floues, tu cours après les gros gains et tu ne sais pas dire, avant une situation, ce que tu y ferais.\nOptionality™ t'aide à apprendre des stratégies saines, à intégrer l'actualité mondiale et à mieux décrire tes stratégies.",
 
   // ─── welcome.why3 ───
-  "welcome.why3": "Optionality™ joue le rôle de ta Firme, ta maison d'investissement.\nElle utilise des services d'IA modernes pour te présenter des scénarios mondiaux simulés et exigeants, qui te laissent le temps de réfléchir puis de présenter ton trade.\nLes auditeurs de la Firme notent ta proposition sur le choix de structure, les strikes et l'échéance, le rapport risque/rendement, l'intégration macro et le risque de queue.\nCe retour t'aide à améliorer tes propositions narratives.\nAvec le temps, tu deviens capable de concevoir, présenter et exécuter des trades plus sages, vite et bien.",
+  "welcome.why3": "Optionality™ joue le rôle de ta Firme, ta maison d'investissement.\nElle utilise des services d'IA modernes pour te présenter des scénarios mondiaux simulés et exigeants, qui te laissent le temps de réfléchir puis de présenter ton trade.\nLes auditeurs de la Firme notent ta proposition sur le choix de structure, les strikes et l'échéance, le rapport risque/rendement, l'intégration macro, le risque de queue et la communication.\nCe retour t'aide à améliorer tes propositions narratives.\nAvec le temps, tu deviens capable de concevoir, présenter et exécuter des trades plus sages, vite et bien.",
 
   // ─── welcome.play ───
   "welcome.play.label": "Le jeu",
@@ -449,7 +449,7 @@ const words: Translation = {
   "welcome.play.1": "<b>Relève le défi.</b> Choisis une historicité (historique, fiction ou en direct), un persona (apprenti → souverain) et, si tu veux, une enveloppe de perte maximale. Le péage grandit avec la difficulté de ta sélection.",
   "welcome.play.2": "<b>Lis le scénario.</b> Actif, spot, IV, skew, niveaux clés, catalyseur, contraintes de ton portefeuille, et quelques fausses pistes glissées dedans pour voir si tu distingues le bruit de ce qui compte vraiment.",
   "welcome.play.3": "<b>Présente le trade.</b> Texte libre. Donne la structure, les strikes, l'échéance, la taille et ton raisonnement.",
-  "welcome.play.4": "<b>Lis l'évaluation.</b> Classement en une phrase, note sur cinq dimensions, registre des faits intégrés, le trade alternatif que la maison aurait pris, graphique du profil de risque et contexte approfondi.",
+  "welcome.play.4": "<b>Lis l'évaluation.</b> Classement en une phrase, note sur six dimensions, registre des faits intégrés, le trade alternatif que la maison aurait pris, graphique du profil de risque et contexte approfondi.",
   "welcome.play.5": "<b>Rejoue un scénario passé</b> depuis ton Journal quand tu veux le revoir. Même mise en place, nouveau pitch, journalisé à part.",
 
   // ─── welcome.toll ───

@@ -441,7 +441,7 @@ const words: Translation = {
   "welcome.why2": "La jerga te es ajena y te trabas cuando te piden describir tu estrategia y tus ideas de operación actuales.\nQuieres ver la situación mundial en su conjunto y hacer propuestas de operación sólidas bajo presión.\nPero tus ideas son difusas, persigues grandes ganancias y no sabes decir, antes de una situación, qué harías en ella.\nOptionality™ te ayuda a aprender estrategias sensatas, incorporar la actualidad mundial y afinar cómo describes tus estrategias.",
 
   // ─── welcome.why3 ───
-  "welcome.why3": "Optionality™ hace de tu Firma, tu casa de inversión.\nUsa servicios de IA modernos para presentarte escenarios mundiales simulados y exigentes que te dan ocasión de pensar y luego de presentar tu operación.\nLos auditores de la Firma califican tu propuesta según la elección de estructura, strikes y plazo, riesgo/beneficio, integración macro y riesgo de cola.\nEsa respuesta te ayuda a mejorar tus propuestas narrativas.\nCon el tiempo serás capaz de concebir, presentar y ejecutar operaciones más sabias, con rapidez y acierto.",
+  "welcome.why3": "Optionality™ hace de tu Firma, tu casa de inversión.\nUsa servicios de IA modernos para presentarte escenarios mundiales simulados y exigentes que te dan ocasión de pensar y luego de presentar tu operación.\nLos auditores de la Firma califican tu propuesta según la elección de estructura, strikes y plazo, riesgo/beneficio, integración macro, riesgo de cola y comunicación.\nEsa respuesta te ayuda a mejorar tus propuestas narrativas.\nCon el tiempo serás capaz de concebir, presentar y ejecutar operaciones más sabias, con rapidez y acierto.",
 
   // ─── welcome.play ───
   "welcome.play.label": "Cómo se juega",
@@ -449,7 +449,7 @@ const words: Translation = {
   "welcome.play.1": "<b>Acepta el reto.</b> Elige una historicidad (histórica, ficción o en vivo), un persona (aprendiz → soberano) y, si quieres, un límite de pérdida máxima. El peaje crece con la dificultad de tu selección.",
   "welcome.play.2": "<b>Lee el escenario.</b> Activo, spot, IV, skew, niveles clave, el catalizador, las restricciones de tu cartera y un par de pistas falsas incrustadas para ver si distingues el ruido de lo que de verdad pesa.",
   "welcome.play.3": "<b>Presenta la operación.</b> Texto libre. Indica la estructura, los strikes, el plazo, el tamaño y tu razonamiento.",
-  "welcome.play.4": "<b>Lee la evaluación.</b> Clasificación en una frase, nota en cinco dimensiones, registro de hechos integrados, la operación alternativa que habría hecho la casa, gráfico del perfil de riesgo y contexto más profundo.",
+  "welcome.play.4": "<b>Lee la evaluación.</b> Clasificación en una frase, nota en seis dimensiones, registro de hechos integrados, la operación alternativa que habría hecho la casa, gráfico del perfil de riesgo y contexto más profundo.",
   "welcome.play.5": "<b>Repite un escenario pasado</b> desde tu Diario cuando quieras verlo de nuevo. Mismo planteamiento, pitch nuevo, registrado aparte.",
 
   // ─── welcome.toll ───

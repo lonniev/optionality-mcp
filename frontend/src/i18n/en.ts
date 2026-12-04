@@ -446,7 +446,7 @@ export const en = {
   "welcome.why2": "You're unfamiliar with the jargon and tongue-tied when challenged to describe your strategy and your current trade ideas.\nYou want to see the larger world situation and to make cogent trade proposals under duress.\nBut your ideas are fuzzy, you chase big payoffs, and you can't say before a situation what you would do in it.\nOptionality™ helps you learn sound strategies, take in world affairs and sharpen how you describe your strategies.",
 
   // ─── welcome.why3 ───
-  "welcome.why3": "Optionality™ plays your investment-house Firm.\nIt uses modern AI services to present you with challenging simulated world scenarios that give you a chance to think, and then to present your trade.\nThe Firm's auditors grade your proposal on structure choice, strikes & tenor, risk/reward, macro integration and tail risk.\nThat feedback helps you improve your narrative proposals.\nOver time you become able to conceive, present and execute wiser trades, rapidly and well.",
+  "welcome.why3": "Optionality™ plays your investment-house Firm.\nIt uses modern AI services to present you with challenging simulated world scenarios that give you a chance to think, and then to present your trade.\nThe Firm's auditors grade your proposal on structure choice, strikes & tenor, risk/reward, macro integration, tail risk and communication.\nThat feedback helps you improve your narrative proposals.\nOver time you become able to conceive, present and execute wiser trades, rapidly and well.",
 
   // ─── welcome.play ───
   "welcome.play.label": "Game Play",
@@ -454,7 +454,7 @@ export const en = {
   "welcome.play.1": "<b>Be Challenged.</b> Pick a historicity (historical, fiction or live), a persona (apprentice → sovereign) and, if you like, a max-loss envelope. The toll scales with how hard your selection is.",
   "welcome.play.2": "<b>Read the scenario.</b> Asset, spot, IV, skew, key levels, the catalyst, the constraints of your book, and a couple of embedded red herrings to see if you can tell noise from what's load-bearing.",
   "welcome.play.3": "<b>Pitch the Trade.</b> Free text. Give the structure, strikes, tenor, sizing and your reasoning.",
-  "welcome.play.4": "<b>Read the review.</b> Headline classification, five-dimension score, facts-integrated ledger, the alternative trade the house would have run, risk-profile chart and deeper context.",
+  "welcome.play.4": "<b>Read the review.</b> Headline classification, six-dimension score, facts-integrated ledger, the alternative trade the house would have run, risk-profile chart and deeper context.",
   "welcome.play.5": "<b>Mulligan a past scenario</b> from your Journal when you want a second look. Same setup, fresh pitch, journaled separately.",
 
   // ─── welcome.toll ───
