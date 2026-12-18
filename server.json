@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.lonniev/optionality-mcp",
+  "name": "com.tollbooth-dpyc/optionality-mcp",
   "title": "Optionality",
   "description": "Optionality — AI-judged options trading drill, a Tollbooth DPYC™ Operator",
   "websiteUrl": "https://optionality.tollbooth-dpyc.com",
