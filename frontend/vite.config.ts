@@ -37,7 +37,7 @@ export default defineConfig({
       mcpUrl: "https://optionality-mcp.fastmcp.app/mcp",
       toolPrefix: "optionality",
       source: "https://github.com/lonniev/optionality-mcp",
-      registryName: "io.github.lonniev/optionality-mcp",
+      registryName: "com.tollbooth-dpyc/optionality-mcp",
       body: "agent-guide.md",
     }),
   ],
