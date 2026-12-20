@@ -34,7 +34,7 @@ async def set_profile(
     overwritten. Each field has its own validator in ``db.patrons`` and
     raises ``ValueError`` on bad input; we collect those into ``errors``
     so the FE can surface them all at once rather than one round-trip
-    per field.
+    per field. An empty ``avatar`` clears the stored glyph or picture URL.
     """
     errors: dict[str, str] = {}
     updated: dict[str, Any] = {}

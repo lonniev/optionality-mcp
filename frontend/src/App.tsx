@@ -3,6 +3,7 @@ import {
   canSign,
   debugPush,
   getSessionNsec,
+  getStoredNpub,
   isLoggedIn,
   logOut,
   onProofExpired,
@@ -12,6 +13,7 @@ import { DebugPanel, TourProvider } from "@tollbooth-dpyc/web/react";
 import SignInScreen from "./components/SignInScreen";
 import { isGuestMode, setGuestMode } from "./lib/guest";
 import { escrowNsec } from "./lib/mcp";
+import { refreshKind0Cache } from "./lib/profileMirror";
 import { useT } from "./i18n";
 import { tours } from "./lib/tours";
 
@@ -61,6 +63,14 @@ export default function App() {
       }),
     [handleSignOut, t],
   );
+
+  // Returning sessions skip the gate, so refresh the kind-0 picture cache
+  // here as well as on a fresh sign-in.
+  useEffect(() => {
+    if (!authed || isGuestMode()) return;
+    const npub = getStoredNpub();
+    if (npub) void refreshKind0Cache(npub);
+  }, [authed]);
 
   // DebugPanel renders in both states so a stuck deal *or* a sign-in bounce is
   // always visible — it's the trace that makes "spins then reloads" diagnosable.

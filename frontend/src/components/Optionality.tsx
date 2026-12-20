@@ -198,8 +198,10 @@ import DifficultyAvatar from "./DifficultyAvatar";
 import FactsLedger from "./FactsLedger";
 import TopUpModal from "./TopUpModal";
 import { shortNpub } from "@tollbooth-dpyc/web";
-import { Avatar, PageControls, SortHeader, tourTarget, useTour } from "@tollbooth-dpyc/web/react";
+import { PageControls, SortHeader, tourTarget, useTour } from "@tollbooth-dpyc/web/react";
 import DMComposeModal from "./DMComposeModal";
+import PatronAvatar from "./PatronAvatar";
+import { loadLivePictures, resolveLeaderboardAvatar } from "../lib/leaderboardAvatar";
 import DealAnimation from "./DealAnimation";
 import JudgeAnimation from "./JudgeAnimation";
 import RichText from "./RichText";
@@ -650,6 +652,7 @@ const styles = `
 
   .avatar-dm { display:inline-flex; padding:0; border:none; border-radius:50%; background:none; cursor:pointer;}
   .avatar-dm > span { transition: border-color 120ms ease;}
+  .avatar-dm img { display:block; width:100%; height:100%; object-fit:cover; }
   .avatar-dm:hover > span, .avatar-dm:focus-visible > span { border-color: var(--amber);}
 
   .loading { display: inline-block; padding: 12px 18px; color: var(--amber); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; }
@@ -1023,6 +1026,9 @@ export default function Optionality({ onSignOut }: OptionalityProps = {}) {
   // Leaderboard state, lazy-loaded when the tab is opened.
   const [leaderboard, setLeaderboard] = useState<LeaderboardResult | null>(null);
   const [leaderboardLoading, setLeaderboardLoading] = useState<boolean>(false);
+  // Live kind-0 pictures keyed by npub. Missing keys mean "still loading or
+  // no picture" — the row then falls back to leaderboard_stats.avatar.
+  const [livePictures, setLivePictures] = useState<Record<string, string>>({});
   /// Default leaderboard sort is weighted_avg — a hard pitch scored well
   /// outranks an easy one scored well (diving's DD model). Raw avg / best
   /// stay available so patrons can see the unweighted view.
@@ -1935,6 +1941,21 @@ export default function Optionality({ onSignOut }: OptionalityProps = {}) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
+
+  // Resolve live kind-0 pictures for the visible rows. npubCard (shared
+  // @tollbooth-dpyc/web) caches each lookup for the page; a miss or a
+  // missing picture leaves the cached leaderboard avatar in place.
+  useEffect(() => {
+    const rows = leaderboard?.rows;
+    if (!Array.isArray(rows) || rows.length === 0) return;
+    let cancelled = false;
+    void loadLivePictures(rows.map((row) => row.npub)).then((pictures) => {
+      if (!cancelled) setLivePictures(pictures);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [leaderboard]);
 
   // The Sample tab disappears the moment a signed-in patron's
   // balance goes positive — bump them off it if they're parked there.
@@ -3161,6 +3182,7 @@ export default function Optionality({ onSignOut }: OptionalityProps = {}) {
                   const shared = peerShared[row.npub];
                   const sharedLoading = !!peerSharedLoading[row.npub];
                   const sharedError = peerSharedError[row.npub];
+                  const avatar = resolveLeaderboardAvatar(row.avatar, livePictures[row.npub]);
                   return (
                     <div key={row.npub}>
                     <div
@@ -3192,7 +3214,7 @@ export default function Optionality({ onSignOut }: OptionalityProps = {}) {
                           onClick={() => setDmTarget({
                             npub: row.npub,
                             displayName: row.display_name,
-                            avatar: row.avatar,
+                            avatar,
                           })}
                           title={
                             isYou
@@ -3200,7 +3222,7 @@ export default function Optionality({ onSignOut }: OptionalityProps = {}) {
                               : t("game.lb.dm", { name: row.display_name || shortNpub(row.npub) })
                           }
                         >
-                          <Avatar value={row.avatar} size={40} />
+                          <PatronAvatar value={avatar} fallback={row.avatar} size={40} />
                         </button>
                       </div>
                       <div className="lb-name" style={{ minWidth: 0 }}>
