@@ -122,7 +122,11 @@ const STYLES: Record<string, React.CSSProperties> = {
   },
   column: {
     width: "100%",
-    maxWidth: 460,
+    // Matches NpubGate's max-w-2xl (42rem) so the shared gate is not
+    // squeezed into a phone-width column on a tablet or a desktop.
+    maxWidth: 672,
+    marginLeft: "auto",
+    marginRight: "auto",
     position: "relative",
     zIndex: 1,
   },
@@ -154,6 +158,9 @@ const STYLES: Record<string, React.CSSProperties> = {
     color: "var(--ink-faint)",
     lineHeight: 1.55,
     fontStyle: "italic",
+    // The nsec hint is written as four short lines; keep those breaks
+    // so the wider column does not smear them into one italic paragraph.
+    whiteSpace: "pre-line",
   },
   guestDivider: {
     display: "flex",

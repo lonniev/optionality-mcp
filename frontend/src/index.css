@@ -111,11 +111,15 @@ body {
   --tb-notice-ink: var(--plum);
 }
 
-/* Without preflight a bare <button> keeps the browser's grey face. Scoped to
-   the host of the shared cards so the site's own buttons are untouched; the
-   package's buttons draw their own borders and fills over this. */
+/* Without preflight a bare <button> keeps the browser's grey face, lists keep
+   UA markers, and links keep underlines. The * reset above already zeros list
+   margin and padding, which leaves those markers hanging in the gutter.
+   Scoped to the host of the shared cards so the site's own lists, links and
+   buttons are untouched; utilities on the cards still outrank this layer. */
 @layer base {
   .tb-host button { background: none; border: 0 solid; color: inherit; font: inherit; cursor: pointer; }
+  .tb-host :where(ol, ul) { list-style: none; }
+  .tb-host a { color: inherit; text-decoration: none; }
 }
 
 /* The loading quotes (lib/quoteStyles.ts names these for the package's
