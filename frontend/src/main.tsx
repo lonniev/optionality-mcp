@@ -17,7 +17,7 @@ configureTollbooth({
   // takes no npub/proof, so the envelope would be rejected.
   extraBootstrapTools: ['get_shared_entries'],
   // Polled liveness and balance: too routine for the debug log.
-  quietTools: ['session_status', 'check_balance'],
+  quietTools: ['session_status', 'check_balance', 'get_nostr_profile'],
 })
 
 // The stored pick (dark or light; dark when none) is on <html> before React

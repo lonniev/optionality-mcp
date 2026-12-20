@@ -7,21 +7,21 @@
 // wallet. This site: the Game Persona Key (nsec escrow). About: the build.
 // Usage has its own tab here, so the page's usage section is off.
 //
-// On publish, the name, avatar and bio are mirrored into Optionality's store so
-// the leaderboard + DM addressing keep rendering them fast (no live relay fetch
-// per row); the DB is a derived cache, not an editable identity surface.
+// On publish, and again when the page opens, the name, avatar and bio are
+// mirrored into Optionality's store so the leaderboard + DM addressing keep
+// rendering them fast; the DB is a derived cache, not an editable identity
+// surface. The Leaderboard still resolves live kind-0 pictures for every row.
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
   WITHDRAW_ACKNOWLEDGMENT,
   escrowNsec,
   getPatronProfile,
-  setProfile,
   withdrawNsec,
 } from "../lib/mcp";
-import type { Kind0 } from "@tollbooth-dpyc/web";
 import { AccountPage, LanguageChooser, Tx, Wallet } from "@tollbooth-dpyc/web/react";
 import { decorateTile } from "../lib/tiles";
+import { mirrorKind0ToStore, refreshKind0Cache } from "../lib/profileMirror";
 import TutorialSwitch from "./TutorialSwitch";
 import { useT, WORDS } from "../i18n";
 
@@ -52,13 +52,16 @@ export default function ProfileTab({ npub }: { npub: string }) {
         /* silent — the escrow panel defaults to the deposit path */
       }
     })();
-  }, []);
+    // A kind-0 picture published in another client should land in the cache
+    // even when the patron does not republish from this page.
+    void refreshKind0Cache(npub);
+  }, [npub]);
 
   return (
     <AccountPage
       npub={npub}
       heading={null}
-      profile={{ onPublished: mirrorToLeaderboard }}
+      profile={{ onPublished: mirrorKind0ToStore }}
       usage={false}
       timezone={{
         heading: <PanelTitle label={t("profile.tz.label")}>{t("profile.tz.title")}</PanelTitle>,
@@ -129,17 +132,6 @@ export default function ProfileTab({ npub }: { npub: string }) {
       }}
     />
   );
-}
-
-/// Mirror a just-published kind-0 into Optionality's store. The draft keeps a
-/// glyph avatar (kind-0 drops it, since a Nostr picture must be a URL), so the
-/// leaderboard still shows it. Best-effort — never blocks the publish.
-function mirrorToLeaderboard(profile: Kind0): void {
-  void setProfile({
-    display_name: profile.display_name ?? "",
-    avatar: profile.picture ?? "",
-    bio: profile.about ?? "",
-  }).catch(() => { /* cache mirror is best-effort */ });
 }
 
 // ──────────────────────────────────────────────────────────────────

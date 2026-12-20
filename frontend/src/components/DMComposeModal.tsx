@@ -21,7 +21,8 @@ import {
 import { getStoredNpub } from "@tollbooth-dpyc/web";
 import { sendPatronDm } from "../lib/mcp";
 import { shortNpub } from "@tollbooth-dpyc/web";
-import { Avatar, Tx } from "@tollbooth-dpyc/web/react";
+import { Tx } from "@tollbooth-dpyc/web/react";
+import PatronAvatar from "./PatronAvatar";
 import { useT, WORDS } from "../i18n";
 
 interface Props {
@@ -110,7 +111,7 @@ export default function DMComposeModal({ target, relays, escrowed, onClose }: Pr
         <div style={STYLES.head}>{isSelfDM ? t("dm.titleSelf") : t("dm.title")}</div>
 
         <div style={STYLES.recipient}>
-          <Avatar value={target.avatar} size={44} />
+          <PatronAvatar value={target.avatar} fallback={target.avatar} size={44} />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontFamily: "Fraunces, serif", fontSize: 17, color: "var(--amber-bright)" }}>
               {displayName}{isSelfDM ? t("dm.you") : ""}

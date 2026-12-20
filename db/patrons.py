@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
+from urllib.parse import urlparse
 
 from db.neon import execute, fetchrow
 
@@ -13,8 +15,10 @@ logger = logging.getLogger(__name__)
 _MAX_DISPLAY_NAME_LEN = 32
 _MAX_BIO_LEN = 500
 _MAX_AVATAR_LEN = 16     # one emoji glyph (with possible ZWJ sequence) or a short token
+_MAX_AVATAR_URL_LEN = 2048
 _MAX_RELAYS = 12
 _MAX_RELAY_URL_LEN = 200
+_AVATAR_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
 async def upsert_patron(npub: str) -> None:
@@ -65,11 +69,35 @@ def normalize_bio(bio: str) -> str:
     return cleaned
 
 
+def _avatar_has_control_or_space(value: str) -> bool:
+    return any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in value)
+
+
 def normalize_avatar(avatar: str) -> str:
-    """Validate the avatar token. One emoji glyph or a short alphanumeric tag."""
+    """Validate an avatar: a short emoji/token, or an ``https://`` picture URL.
+
+    Empty input clears the stored avatar (kind-0 ``picture`` can be unset).
+    Short glyphs stay capped at 16 characters. A Nostr kind-0 picture is an
+    ``https://`` URL and may be up to 2048 characters. Other schemes
+    (``http:``, ``javascript:``, ``data:``, …), whitespace, and control
+    characters are rejected.
+    """
     cleaned = avatar.strip()
     if not cleaned:
-        raise ValueError("avatar cannot be empty")
+        return ""
+    if _avatar_has_control_or_space(cleaned):
+        raise ValueError("avatar cannot contain whitespace or control characters")
+    if cleaned.startswith("https://"):
+        if len(cleaned) > _MAX_AVATAR_URL_LEN:
+            raise ValueError(
+                f"avatar URL too long (max {_MAX_AVATAR_URL_LEN} chars, got {len(cleaned)})"
+            )
+        parsed = urlparse(cleaned)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("avatar URL must be a valid https:// address")
+        return cleaned
+    if _AVATAR_SCHEME.match(cleaned):
+        raise ValueError("avatar URL must use https://")
     if len(cleaned) > _MAX_AVATAR_LEN:
         raise ValueError(
             f"avatar too long (max {_MAX_AVATAR_LEN} chars, got {len(cleaned)})"
@@ -137,18 +165,22 @@ async def set_display_name(npub: str, name: str) -> str:
 
 
 async def set_avatar(npub: str, avatar: str) -> str:
-    """Set the patron's avatar token. Propagates to the leaderboard cache."""
+    """Set the patron's avatar. Propagates to the leaderboard cache.
+
+    Empty input clears both ``patrons.avatar`` and ``leaderboard_stats.avatar``.
+    """
     cleaned = normalize_avatar(avatar)
+    stored = cleaned or None
     await upsert_patron(npub)
     await execute(
         "UPDATE patrons SET avatar = $2 WHERE npub = $1",
         npub,
-        cleaned,
+        stored,
     )
     await execute(
         "UPDATE leaderboard_stats SET avatar = $2, updated_at = NOW() WHERE npub = $1",
         npub,
-        cleaned,
+        stored,
     )
     return cleaned
 

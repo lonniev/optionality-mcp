@@ -832,7 +832,8 @@ async def set_profile(
 
     Args:
         display_name: 1..32 chars, unicode allowed. Surfaces on leaderboard.
-        avatar: Short token (single emoji glyph or alphanumeric tag).
+        avatar: Short token (single emoji glyph or alphanumeric tag), or an
+            https:// Nostr kind-0 picture URL. Empty string clears it.
         bio: 0..500 chars of free-form text. Empty string clears it.
         relays: JSON-stringified list of wss:// relay URLs (max 12).
 
