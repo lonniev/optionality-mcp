@@ -66,7 +66,8 @@ async def test_execute_rides_out_cold_vault(monkeypatch) -> None:
     monkeypatch.setattr(neon, "_NEON_WARMUP_BACKOFFS", (0.0,))
 
     class _Vault:
-        _schema_prefix = ""
+        def _t(self, table: str) -> str:
+            return table
 
         def __init__(self) -> None:
             self.n = 0
@@ -79,11 +80,8 @@ async def test_execute_rides_out_cold_vault(monkeypatch) -> None:
 
     v = _Vault()
 
-    async def fake_get_vault():
-        return v
-
-    monkeypatch.setattr(neon, "_get_vault", fake_get_vault)
-    monkeypatch.setattr(neon, "_vault", v)  # so _qualify() sees a prefix
+    monkeypatch.setattr(neon._db, "_vault", v)
+    monkeypatch.setattr(neon._db, "_schema_done", True)
 
     out = await neon.execute("SELECT 1")
     assert out == {"rows": [{"ok": 1}]}
