@@ -1,6 +1,8 @@
 """Optionality domain persistence on top of the wheel's NeonVault.
 
-Pattern modeled on ``taxsort-mcp/db/neon.py``:
+The wheel's ``NeonPersistence`` gets the vault, runs the domain DDL once before
+any query, and qualifies table names. This module supplies Optionality's DDL,
+its table names, and a retry while Neon wakes up:
 
 - Domain tables are namespaced inside the operator's Neon schema by the
   wheel's ``vault._t(...)`` helper. We additionally prefix bare table names
@@ -9,9 +11,8 @@ Pattern modeled on ``taxsort-mcp/db/neon.py``:
 - ``_ensure_domain_schema(vault)`` runs idempotent ``CREATE TABLE IF NOT
   EXISTS`` on first vault use. This matches every other DPYC operator —
   there is no separate migration runner.
-- ``execute()``/``fetch()``/``fetchrow()`` are thin wrappers that auto-rewrite
-  bare table names to their schema-qualified form before dispatching to the
-  vault.
+- ``execute()``/``fetch()``/``fetchrow()``/``executemany()`` come from the
+  wheel's helper, with every Neon round trip wrapped in ``_run_with_warmup``.
 
 Task 14h25 originally called for ``persistence/migrations/0001_initial.sql``
 plus a separate ``asyncpg`` pool. The DPYC canonical (TaxSort, thebrain-mcp)
@@ -24,17 +25,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 import httpx
 from tollbooth import AsyncJobSituation
+from tollbooth.neon_persistence import NeonPersistence
 
 logger = logging.getLogger(__name__)
-
-_vault: Any = None
-_schema_done: bool = False
 
 # Neon autosuspends its compute when idle; the first query after a nap can
 # miss the vault client's connect/read timeout while the compute wakes. These
@@ -101,37 +99,10 @@ _DOMAIN_TABLES: dict[str, str] = {
 }
 
 
-async def _get_vault() -> Any:
-    """Obtain the operator's NeonVault, lazy-initializing schema on first use."""
-    global _vault, _schema_done
-    if _vault is None:
-        from server import runtime
+async def _obtain_vault() -> Any:
+    from server import runtime  # deferred: server imports the tools that import this
 
-        _vault = await runtime.vault()
-        logger.info(
-            "Vault obtained, schema_prefix=%s",
-            getattr(_vault, "_schema_prefix", ""),
-        )
-    if not _schema_done:
-        _schema_done = True
-        try:
-            await _ensure_domain_schema(_vault)
-            logger.info("Optionality domain schema ensured")
-        except Exception as e:  # noqa: BLE001
-            logger.error("Domain schema init failed: %s", e)
-            _schema_done = False
-    return _vault
-
-
-def _qualify(query: str) -> str:
-    """Rewrite bare domain table names with schema-qualified renamed versions."""
-    if not _vault:
-        return query
-    prefix = getattr(_vault, "_schema_prefix", "")
-    q = query
-    for bare, renamed in _DOMAIN_TABLES.items():
-        q = re.sub(rf'(?<![.\w]){bare}(?=[\s(,;)]|$)', f"{prefix}{renamed}", q)
-    return q
+    return await runtime.vault()
 
 
 async def _ensure_domain_schema(vault: Any) -> None:
@@ -274,34 +245,30 @@ async def _ensure_domain_schema(vault: Any) -> None:
             logger.error("Schema DDL failed: %s\nSQL: %s", e, stmt[:200])
 
 
-async def execute(query: str, *args: Any) -> dict[str, Any]:
-    async def _op() -> dict[str, Any]:
-        # Vault acquisition (wheel schema-ensure) and the query itself both
-        # touch Neon and can each hit a cold-start timeout — retry the whole
-        # step so a single warm-up covers either.
-        v = await _get_vault()
-        q = _qualify(query)
-        logger.debug("execute: %s | args=%s", q[:150], list(args)[:3])
-        return await v._execute(q, list(args))
+class _WarmupPersistence(NeonPersistence):
+    """The shared helper, riding out a Neon cold start.
 
-    return await _run_with_warmup(_op, "execute")
+    Getting the vault (the wheel's own schema-ensure) and the query itself both
+    touch Neon and can each hit a cold-start timeout, so the retry covers the
+    whole step. ``fetch`` and ``fetchrow`` go through ``execute``.
+    """
 
+    async def execute(self, query: str, *args: Any) -> dict[str, Any]:
+        run = super().execute
+        return await _run_with_warmup(lambda: run(query, *args), "execute")
 
-async def fetch(query: str, *args: Any) -> list[dict[str, Any]]:
-    result = await execute(query, *args)
-    return result.get("rows", [])
-
-
-async def fetchrow(query: str, *args: Any) -> dict[str, Any] | None:
-    rows = await fetch(query, *args)
-    return rows[0] if rows else None
+    async def executemany(self, query: str, args_list: Sequence[Sequence[Any]]) -> None:
+        run = super().executemany
+        await _run_with_warmup(lambda: run(query, args_list), "executemany")
 
 
-async def executemany(query: str, args_list: list[list[Any]]) -> None:
-    async def _op() -> None:
-        v = await _get_vault()
-        q = _qualify(query)
-        for args in args_list:
-            await v._execute(q, list(args))
+_db = _WarmupPersistence(
+    _obtain_vault,
+    ensure_domain_schema=_ensure_domain_schema,
+    domain_tables=_DOMAIN_TABLES,
+)
 
-    await _run_with_warmup(_op, "executemany")
+execute = _db.execute
+fetch = _db.fetch
+fetchrow = _db.fetchrow
+executemany = _db.executemany
